@@ -24,7 +24,7 @@ Web app trên điện thoại: mở trang web tiếng Anh hoặc tiếng Trung, 
 ## Giới hạn
 - Trang được hiện dạng chữ (đã bỏ bố cục, ảnh). Trang cần đăng nhập hoặc chặn bot có thể không mở được.
 - Nội dung trang lấy qua r.jina.ai (không khóa: khoảng 20 yêu cầu/phút).
-- Dịch dùng điểm cuối Google Translate không chính thức, có thể bị giới hạn hoặc ngừng bất cứ lúc nào.
+- Dịch thử lần lượt: Google Translate (không chính thức), Google dự phòng, MyMemory (miễn phí có hạn mức mỗi ngày). Kiểm tra trong **Cài đặt**.
 - Từ điển Anh–Anh: dictionaryapi.dev.
 - Bộ thành ngữ/ngữ pháp có sẵn còn nhỏ và nhận diện theo mẫu, có thể sai. Thêm mục mới trong `data.js`.
 - Không đưa khóa API vào mã nguồn trên GitHub.

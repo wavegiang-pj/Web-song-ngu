@@ -8,23 +8,74 @@ let pageLang = 'en', session = 0;
 const detect = t => (t.match(/[㐀-鿿]/g) || []).length > t.length * 0.2 ? 'zh-CN' : 'en';
 const langOf = t => $('#lang').value === 'auto' ? detect(t) : $('#lang').value;
 
-/* ---------- Dịch (điểm cuối công khai, không chính thức của Google) ---------- */
+/* ---------- Dịch: thử lần lượt nhiều dịch vụ miễn phí ---------- */
 const cache = new Map();
-async function gt(text, sl, extra = []) {
-  const p = new URLSearchParams({ client: 'gtx', sl, tl: 'vi', q: text });
-  ['t', ...extra].forEach(d => p.append('dt', d));
-  const k = p.toString();
-  if (cache.has(k)) return cache.get(k);
-  const r = await fetch('https://translate.googleapis.com/translate_a/single?' + k);
-  if (!r.ok) throw new Error('Dịch lỗi ' + r.status);
-  const j = await r.json();
-  const out = {
-    vi: (j[0] || []).map(x => x[0] || '').join(''),
-    pron: (j[0] || []).map(x => x[3] || '').join(''),
-    pos: j[1] || []
-  };
-  cache.set(k, out);
+async function getJson(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error('mã ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+// MyMemory chỉ nhận tối đa 500 byte mỗi lần
+function chunks(text, max = 480) {
+  const out = []; let buf = '', size = 0;
+  for (const part of text.match(/\S+\s*|\s+/g) || []) {
+    for (const piece of new TextEncoder().encode(part).length > max ? [...part] : [part]) {
+      const n = new TextEncoder().encode(piece).length;
+      if (size + n > max) { out.push(buf); buf = ''; size = 0; }
+      buf += piece; size += n;
+    }
+  }
+  if (buf.trim()) out.push(buf);
   return out;
+}
+const providers = [
+  { name: 'Google', async run(text, sl, extra) {
+    const p = new URLSearchParams({ client: 'gtx', sl, tl: 'vi', q: text });
+    ['t', ...extra].forEach(d => p.append('dt', d));
+    const j = await getJson('https://translate.googleapis.com/translate_a/single?' + p);
+    return { vi: (j[0] || []).map(x => x[0] || '').join(''), pron: (j[0] || []).map(x => x[3] || '').join(''), pos: j[1] || [] };
+  } },
+  { name: 'Google (dự phòng)', async run(text, sl) {
+    const j = await getJson('https://clients5.google.com/translate_a/t?' + new URLSearchParams({ client: 'dict-chrome-ex', sl, tl: 'vi', q: text }));
+    const first = Array.isArray(j) ? j[0] : null;
+    return { vi: Array.isArray(first) ? first[0] : first, pron: '', pos: [] };
+  } },
+  { name: 'MyMemory', async run(text, sl) {
+    let vi = '';
+    for (const c of chunks(text)) {
+      const j = await getJson('https://api.mymemory.translated.net/get?' + new URLSearchParams({ q: c, langpair: sl + '|vi' }));
+      if (Number(j.responseStatus) !== 200) throw new Error(j.responseDetails || 'mã ' + j.responseStatus);
+      vi += j.responseData.translatedText + ' ';
+    }
+    return { vi: vi.trim(), pron: '', pos: [] };
+  } }
+];
+let preferred = 0; // dịch vụ chạy được gần nhất
+async function gt(text, sl, extra = []) {
+  const k = JSON.stringify([text, sl, extra]);
+  if (cache.has(k)) return cache.get(k);
+  const errors = [];
+  for (let n = 0; n < providers.length; n++) {
+    const i = (preferred + n) % providers.length;
+    try {
+      const out = await providers[i].run(text, sl, extra);
+      if (!out.vi) throw new Error('trả về rỗng');
+      preferred = i; cache.set(k, out);
+      return out;
+    } catch (e) { errors.push(`${providers[i].name}: ${e.message}`); }
+  }
+  throw new Error(errors.join('; '));
+}
+async function testProviders() {
+  const out = $('#testOut'); out.textContent = 'Đang kiểm tra…';
+  const lines = await Promise.all(providers.map(async p => {
+    try { const r = await p.run('good morning', 'en', []); return `✅ ${p.name}: ${r.vi}`; }
+    catch (e) { return `❌ ${p.name}: ${e.message}`; }
+  }));
+  out.textContent = lines.join('\n');
 }
 let running = 0; const queue = [];
 function enqueue(fn) { queue.push(fn); pump(); }
@@ -44,8 +95,9 @@ function clean(md) {
 function split(text) {
   const out = [];
   for (let line of text.split('\n')) {
-    const h = /^\s*#{1,6}\s/.test(line);
-    line = line.replace(/^\s*(#{1,6}|[-*+>]|\d+\.)\s+/, '').trim();
+    const h = /(^|\s)#{1,6}\s/.test(line);
+    // bỏ mọi ký hiệu markdown, kể cả khi lồng nhau như "* ### Tiêu đề"
+    line = line.replace(/^(\s*(#{1,6}|[-*+>]|\d+\.)\s+)+/, '').replace(/(^|\s)#{1,6}(?=\s|$)/g, '$1').trim();
     if (!/[\p{L}]/u.test(line)) continue;
     // chia đoạn dài theo câu để dịch được
     let buf = '';
@@ -74,7 +126,7 @@ function translateBlock(b) {
   enqueue(async () => {
     if (mine !== session) return;
     try { vi.textContent = (await gt(b.dataset.text, b.dataset.lang)).vi; }
-    catch { vi.textContent = '⚠ Chưa dịch được, chạm để thử lại'; vi.onclick = () => { vi.onclick = null; translateBlock(b); }; }
+    catch (e) { vi.textContent = '⚠ Chưa dịch được, chạm để thử lại'; vi.title = e.message; vi.onclick = () => { vi.onclick = null; translateBlock(b); }; }
   });
 }
 function render(blocks, title) {
@@ -429,6 +481,7 @@ $('#selBtn').onpointerdown = e => {
   if (selected) lookup(selected.t, selected.lang, selected.context);
   getSelection().removeAllRanges();
 };
+$('#test').onclick = testProviders;
 $('#key').value = store.get('key', ''); $('#model').value = store.get('model', '');
 $('#saveSet').onclick = e => { store.set('key', $('#key').value.trim()); store.set('model', $('#model').value.trim()); e.target.textContent = 'Đã lưu ✓'; };
 library();
