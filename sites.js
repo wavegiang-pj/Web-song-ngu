@@ -1,5 +1,8 @@
 // Trang gợi ý: [tên, địa chỉ]. Thêm trang bạn thích vào đây.
 const SITES = [
+  ['VnExpress International (tiếng Anh)', 'https://e.vnexpress.net'],
+  ['Vietnam News (tiếng Anh)', 'https://vietnamnews.vn'],
+  ['VOV World (tiếng Trung)', 'https://vovworld.vn/zh-CN.vov'],
   ['BBC Learning English', 'https://www.bbc.co.uk/learningenglish'],
   ['BBC News', 'https://www.bbc.com/news'],
   ['VOA Learning English', 'https://learningenglish.voanews.com'],
