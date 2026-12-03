@@ -27,3 +27,7 @@ nav button{flex:1;font-size:14px}nav .on{background:var(--ac);color:var(--bg)}
 h2,h3,h4{margin:10px 0 4px}
 .item{border-left:3px solid var(--ac);padding-left:10px;margin:8px 0}
 .ai{white-space:pre-wrap}
+#sug{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+.row{display:block;width:100%;text-align:left;background:var(--bg);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px;text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row span{margin-right:6px}.row small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.line{display:flex;align-items:center;gap:6px}.line .row{flex:1;min-width:0}

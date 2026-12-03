@@ -12,9 +12,10 @@
 <body>
 <header>
   <form id="urlForm">
-    <input id="url" type="text" inputmode="url" placeholder="Dán địa chỉ web hoặc đoạn văn" autocapitalize="off" autocomplete="off">
+    <input id="url" type="text" inputmode="url" placeholder="Địa chỉ web, từ khóa hoặc đoạn văn" autocapitalize="off" autocomplete="off">
     <button>Mở</button>
   </form>
+  <div id="sug" hidden></div>
   <div class="bar">
     <select id="lang" aria-label="Ngôn ngữ nguồn">
       <option value="auto">Tự nhận diện → Việt</option>
@@ -22,13 +23,16 @@
       <option value="zh-CN">Trung → Việt</option>
     </select>
     <label><input type="checkbox" id="showVi" checked> Hiện bản dịch</label>
+    <button type="button" id="fav" class="mini" hidden>☆ Yêu thích</button>
     <a id="orig" target="_blank" rel="noopener" hidden>Trang gốc ↗</a>
   </div>
 </header>
 <main>
+  <div id="home"></div>
   <section id="read">
     <div class="intro">
       <p>Dán địa chỉ một trang tiếng Anh hoặc tiếng Trung rồi bấm <b>Mở</b>.</p>
+      <p>Gõ từ khóa để xem gợi ý. Bấm <b>☆ Yêu thích</b> để lưu trang.</p>
       <p>Chạm vào một từ để tra. Bôi đen một cụm để tra thành ngữ. Bấm <b>Phân tích câu</b> để xem cấu trúc ngữ pháp.</p>
     </div>
   </section>
@@ -54,6 +58,7 @@
   <button data-tab="saved">Đã lưu</button>
   <button data-tab="set">Cài đặt</button>
 </nav>
+<script src="sites.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

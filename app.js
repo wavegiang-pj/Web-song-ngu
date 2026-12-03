@@ -106,10 +106,16 @@ function render(blocks, title) {
   add();
   if (i < blocks.length) { more.onclick = add; root.append(more); }
 }
+const isAddress = v => /^(https?:\/\/)?[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(v);
+let current = null;
 async function open_(value) {
   value = value.trim(); if (!value) return;
   tab('read');
-  const isUrl = /^(https?:\/\/)?[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(value);
+  hideSuggest(); $('#url').blur();
+  // từ khóa ngắn một dòng thì tìm kiếm, đoạn văn thì dịch
+  if (!value.includes('\n') && value.length <= 60 && !isAddress(value) && !/[.!?。！？]$/.test(value)) return search(value);
+  current = null; showFav(); $('#home').hidden = true;
+  const isUrl = isAddress(value);
   const orig = $('#orig'); orig.hidden = !isUrl;
   if (!isUrl) return render(split(value));
   const url = /^https?:/i.test(value) ? value : 'https://' + value;
@@ -123,13 +129,108 @@ async function open_(value) {
     if (mine !== session) return;
     const blocks = split(clean(md));
     if (!blocks.length) throw new Error('Trang không có chữ đọc được.');
-    render(blocks, (md.match(/^Title:\s*(.+)$/m) || [])[1]);
+    const title = (md.match(/^Title:\s*(.+)$/m) || [])[1];
+    render(blocks, title);
+    current = { url, title: title || url };
+    store.set('history', [current, ...store.get('history', []).filter(x => x.url !== url)].slice(0, 30));
+    showFav();
     history.replaceState(null, '', '?url=' + encodeURIComponent(url));
   } catch (e) {
     if (mine !== session) return;
     $('#read').replaceChildren(el('p', 'Không mở được trang. ' + e.message + ' Bạn có thể sao chép đoạn văn rồi dán vào ô phía trên.'));
   }
 }
+
+/* ---------- Gợi ý, tìm kiếm, yêu thích ---------- */
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const wikiLang = q => /[\u3400-\u9fff]/.test(q) || $('#lang').value === 'zh-CN' ? 'zh' : 'en';
+const engines = q => [['Google', 'https://www.google.com/search?q='], ['Bing', 'https://www.bing.com/search?q=']]
+  .map(([n, u]) => [n, u + encodeURIComponent(q)]);
+function go(url) { $('#url').value = url; open_(url); }
+function row(label, title, detail, action) {
+  const b = el('button', '', 'row'); b.type = 'button';
+  b.append(el('span', label), el('b', title)); if (detail) b.append(el('small', detail));
+  b.onclick = action; return b;
+}
+function external(name, href) {
+  const a = el('a', `🔎 Tìm trên ${name} ↗`, 'row'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a;
+}
+async function wiki(q, limit) {
+  const lang = wikiLang(q);
+  const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=${limit}&search=${encodeURIComponent(q)}`);
+  if (!r.ok) throw new Error(r.status);
+  const [, titles, , urls] = await r.json();
+  return titles.map((t, i) => [t, urls[i]]);
+}
+let timer, asked = 0;
+function hideSuggest() { clearTimeout(timer); asked++; $('#sug').hidden = true; }
+function suggest() {
+  const q = $('#url').value.trim(), box = $('#sug'), f = fold(q);
+  clearTimeout(timer); const mine = ++asked;
+  const seen = new Set(), rows = [];
+  for (const [icon, list] of [['★', store.get('favs', [])], ['🕘', store.get('history', [])], ['🌐', SITES.map(([title, url]) => ({ title, url }))]])
+    for (const x of list) {
+      if (rows.length >= 6 || seen.has(x.url) || !fold(x.title + ' ' + x.url).includes(f)) continue;
+      seen.add(x.url); rows.push(row(icon, x.title, x.url, () => go(x.url)));
+    }
+  box.replaceChildren(...rows);
+  if (q && !isAddress(q)) box.append(row('🔎', `Tìm “${q}”`, '', () => search(q)), ...engines(q).map(e => external(...e)));
+  box.hidden = !box.children.length;
+  if (q.length < 2 || q.length > 60 || isAddress(q) || /^https?:/i.test(q)) return;
+  timer = setTimeout(async () => {
+    try {
+      const found = await wiki(q, 4);
+      if (mine === asked) box.append(...found.map(([t, u]) => row('📖', t, 'Wikipedia', () => go(u))));
+      if (mine === asked && found.length) box.hidden = false;
+    } catch {}
+  }, 300);
+}
+async function search(q) {
+  hideSuggest(); tab('read'); $('#url').blur();
+  session++; const mine = session; queue.length = 0;
+  current = null; showFav(); $('#orig').hidden = true; $('#home').hidden = true;
+  const root = $('#read'), list = el('div', 'Đang tìm…', 'mute');
+  root.replaceChildren(el('h3', `Kết quả cho “${q}”`), list,
+    el('p', 'Danh sách trên lấy từ Wikipedia. Để tìm toàn web, mở Google hoặc Bing, sao chép địa chỉ trang rồi dán vào đây.', 'mute'),
+    ...engines(q).map(e => external(...e)),
+    row('🈯', 'Dịch cụm này', '', () => { current = null; render(split(q)); }),
+    row('📚', 'Tra từ này', '', () => lookup(q, langOf(q))));
+  try {
+    const found = await wiki(q, 10);
+    if (mine !== session) return;
+    list.replaceChildren(...found.map(([t, u]) => row('📖', t, 'Wikipedia', () => go(u))));
+    if (!found.length) list.textContent = 'Wikipedia không có kết quả.';
+  } catch { if (mine === session) list.textContent = 'Không tìm được (kiểm tra mạng).'; }
+}
+const isFav = url => store.get('favs', []).some(x => x.url === url);
+function showFav() {
+  const b = $('#fav'); b.hidden = !current;
+  if (current) b.textContent = isFav(current.url) ? '★ Đã thích' : '☆ Yêu thích';
+}
+function toggleFav() {
+  if (!current) return;
+  const rest = store.get('favs', []).filter(x => x.url !== current.url);
+  store.set('favs', isFav(current.url) ? rest : [current, ...rest]);
+  showFav();
+}
+// danh sách trang yêu thích và vừa xem, hiện ở màn hình đầu và mục Đã lưu
+function pageLists(box) {
+  for (const [key, name] of [['favs', '★ Trang yêu thích'], ['history', '🕘 Vừa xem']]) {
+    const list = store.get(key, []);
+    if (!list.length) continue;
+    box.append(el('h3', name));
+    for (const x of list.slice(0, key === 'favs' ? 100 : 10)) {
+      const line = el('div', '', 'line'), rm = el('button', '✕'); rm.setAttribute('aria-label', 'Xóa');
+      rm.onclick = () => {
+        store.set(key, store.get(key, []).filter(y => y.url !== x.url));
+        line.remove(); showFav();
+      };
+      line.append(row('', x.title, x.url, () => go(x.url)), rm);
+      box.append(line);
+    }
+  }
+}
+function showHome() { const h = $('#home'); h.replaceChildren(); pageLists(h); h.hidden = false; }
 
 /* ---------- Tra cứu ---------- */
 function speak(text, lang) {
@@ -259,6 +360,8 @@ function library(filter = '') {
 }
 function showSaved() {
   const box = $('#saved'), list = store.get('saved', []); box.replaceChildren();
+  pageLists(box);
+  box.append(el('h3', 'Từ đã lưu'));
   if (!list.length) return box.append(el('p', 'Chưa có từ nào được lưu.', 'mute'));
   const ex = el('button', 'Xuất file CSV');
   ex.onclick = () => {
@@ -281,6 +384,8 @@ function tab(name) {
   for (const s of document.querySelectorAll('main section')) s.hidden = s.id !== name;
   for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.tab === name);
   $('#sheet').hidden = true;
+  hideSuggest();
+  $('#home').hidden = name !== 'read' || !!$('#read .blk, #read h3');
   if (name === 'saved') showSaved();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
@@ -291,6 +396,11 @@ $('#url').onpaste = e => {
   const t = e.clipboardData.getData('text');
   if (t.trim().includes('\n')) { e.preventDefault(); open_(t); }
 };
+$('#url').oninput = suggest;
+$('#url').onfocus = suggest;
+$('#url').onkeydown = e => { if (e.key === 'Escape') hideSuggest(); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('header')) hideSuggest(); });
+$('#fav').onclick = toggleFav;
 $('#lang').onchange = () => {
   const blocks = [...document.querySelectorAll('.blk')].map(b => ({ t: b.dataset.text, h: b.classList.contains('h') }));
   if (blocks.length) render(blocks, $('#read h2')?.textContent);
@@ -317,6 +427,7 @@ $('#selBtn').onpointerdown = e => {
 $('#key').value = store.get('key', ''); $('#model').value = store.get('model', '');
 $('#saveSet').onclick = e => { store.set('key', $('#key').value.trim()); store.set('model', $('#model').value.trim()); e.target.textContent = 'Đã lưu ✓'; };
 library();
+showHome();
 // Mở từ liên kết ?url=… hoặc từ nút Chia sẻ của Android
 const q = new URLSearchParams(location.search);
 const shared = q.get('url') || (q.get('text') || '').match(/https?:\/\/\S+/)?.[0] || q.get('text');

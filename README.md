@@ -15,6 +15,8 @@ Web app trên điện thoại: mở trang web tiếng Anh hoặc tiếng Trung, 
 
 ## Cách dùng
 - Dán địa chỉ web (hoặc đoạn văn) → **Mở**.
+- Khi gõ, app gợi ý trang yêu thích, trang vừa xem, trang phổ biến (`sites.js`) và bài Wikipedia; có nút tìm trên Google, Bing.
+- **☆ Yêu thích** để lưu trang; xem lại ở màn hình đầu hoặc mục **Đã lưu**.
 - Chạm một từ để tra; bôi đen cụm từ → **Tra cụm đã chọn**.
 - **Phân tích câu**: nhận diện thành ngữ và cấu trúc.
 - **Cài đặt**: nhập khóa Gemini API (tùy chọn) để AI giải thích mọi câu.
