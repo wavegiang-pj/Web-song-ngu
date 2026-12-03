@@ -18,7 +18,9 @@ Web app trên điện thoại: mở trang web tiếng Anh hoặc tiếng Trung, 
 2. iPhone **Cài đặt → Safari → Tiện ích mở rộng → Userscripts**: bật và cho phép trên mọi trang web.
 3. Trong Safari mở https://wavegiang-pj.github.io/Web-song-ngu/songngu.user.js
 4. Mở menu tiện ích trên thanh địa chỉ → **Userscripts** → chấp nhận cài đặt.
-5. Vào trang bất kỳ, bấm nút **Song ngữ**. Bôi đen cụm từ → **Tra cụm đã chọn**.
+5. Vào trang bất kỳ, chạm nút tròn **文A** để mở/đóng menu; giữ và kéo để di chuyển.
+6. **Bật song ngữ**: trang Anh, Trung dịch sang Việt; trang Việt dịch sang Anh hoặc Trung (chọn trong menu).
+7. Bôi đen chữ → **🔊 Đọc** hoặc **Tra**.
 
 Chỉ khi bấm nút, chữ trên trang mới được gửi đi dịch. Đừng bật trên trang ngân hàng, email hay trang riêng tư.
 
