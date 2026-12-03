@@ -13,6 +13,15 @@ Web app trên điện thoại: mở trang web tiếng Anh hoặc tiếng Trung, 
 - Android (Chrome): menu ⋮ → **Thêm vào màn hình chính / Cài đặt ứng dụng**. Sau đó có thể bấm **Chia sẻ** một trang và chọn Song Ngữ.
 - iPhone (Safari): nút Chia sẻ → **Thêm vào MH chính**.
 
+## Dùng ngay trong Safari (giữ nguyên trang, bấm link được)
+1. Cài app **Userscripts** (miễn phí) từ App Store.
+2. iPhone **Cài đặt → Safari → Tiện ích mở rộng → Userscripts**: bật và cho phép trên mọi trang web.
+3. Trong Safari mở https://wavegiang-pj.github.io/Web-song-ngu/songngu.user.js
+4. Mở menu tiện ích trên thanh địa chỉ → **Userscripts** → chấp nhận cài đặt.
+5. Vào trang bất kỳ, bấm nút **Song ngữ**. Bôi đen cụm từ → **Tra cụm đã chọn**.
+
+Chỉ khi bấm nút, chữ trên trang mới được gửi đi dịch. Đừng bật trên trang ngân hàng, email hay trang riêng tư.
+
 ## Cách dùng
 - Dán địa chỉ web (hoặc đoạn văn) → **Mở**.
 - Khi gõ, app gợi ý trang yêu thích, trang vừa xem, trang phổ biến (`sites.js`) và bài Wikipedia; có nút tìm trên Google, Bing.
