@@ -174,6 +174,11 @@ function suggest() {
       seen.add(x.url); rows.push(row(icon, x.title, x.url, () => go(x.url)));
     }
   box.replaceChildren(...rows);
+  // đoán địa chỉ khi trang chưa có trong danh sách
+  if (/^[a-z0-9-]{2,}$/i.test(q)) {
+    const url = `https://www.${q.toLowerCase()}.com`;
+    if (![...seen].some(u => u.replace(/\/$/, '') === url)) box.append(row('➜', `${q.toLowerCase()}.com`, 'Mở thử địa chỉ này', () => go(url)));
+  }
   if (q && !isAddress(q)) box.append(row('🔎', `Tìm “${q}”`, '', () => search(q)), ...engines(q).map(e => external(...e)));
   box.hidden = !box.children.length;
   if (q.length < 2 || q.length > 60 || isAddress(q) || /^https?:/i.test(q)) return;
