@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Đọc Song Ngữ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <form id="urlForm">
+    <input id="url" type="text" inputmode="url" placeholder="Dán địa chỉ web hoặc đoạn văn" autocapitalize="off" autocomplete="off">
+    <button>Mở</button>
+  </form>
+  <div class="bar">
+    <select id="lang" aria-label="Ngôn ngữ nguồn">
+      <option value="auto">Tự nhận diện → Việt</option>
+      <option value="en">Anh → Việt</option>
+      <option value="zh-CN">Trung → Việt</option>
+    </select>
+    <label><input type="checkbox" id="showVi" checked> Hiện bản dịch</label>
+    <a id="orig" target="_blank" rel="noopener" hidden>Trang gốc ↗</a>
+  </div>
+</header>
+<main>
+  <section id="read">
+    <div class="intro">
+      <p>Dán địa chỉ một trang tiếng Anh hoặc tiếng Trung rồi bấm <b>Mở</b>.</p>
+      <p>Chạm vào một từ để tra. Bôi đen một cụm để tra thành ngữ. Bấm <b>Phân tích câu</b> để xem cấu trúc ngữ pháp.</p>
+    </div>
+  </section>
+  <section id="dict" hidden>
+    <form id="lookForm"><input id="q" placeholder="Từ, thành ngữ, cấu trúc (give up, 画蛇添足, 越…越)"><button>Tra</button></form>
+    <div id="lib"></div>
+  </section>
+  <section id="saved" hidden></section>
+  <section id="set" hidden>
+    <h3>AI phân tích (tùy chọn)</h3>
+    <p>Nhập khóa Gemini API (tạo tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>) để giải thích thành ngữ, ngữ pháp và ví dụ cho mọi câu. Khóa chỉ lưu trên máy này.</p>
+    <input id="key" type="password" placeholder="Gemini API key" autocomplete="off">
+    <input id="model" placeholder="gemini-flash-latest">
+    <button id="saveSet">Lưu</button>
+    <p class="note">Địa chỉ trang được gửi tới r.jina.ai để lấy nội dung; văn bản được gửi tới Google để dịch. Đừng dùng cho trang riêng tư hoặc cần đăng nhập.</p>
+  </section>
+</main>
+<button id="selBtn" hidden>Tra cụm đã chọn</button>
+<div id="sheet" hidden><button id="close" aria-label="Đóng">✕</button><div id="body"></div></div>
+<nav>
+  <button data-tab="read" class="on">Đọc</button>
+  <button data-tab="dict">Tra cứu</button>
+  <button data-tab="saved">Đã lưu</button>
+  <button data-tab="set">Cài đặt</button>
+</nav>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+:root{--bg:#fff;--fg:#17202a;--mute:#64748b;--line:#e2e8f0;--ac:#0f766e;--soft:#f0fdfa}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1517;--fg:#e5eaec;--mute:#94a3b8;--line:#283438;--ac:#2dd4bf;--soft:#132a29}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif;padding-bottom:80px}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 6px;z-index:2}
+form{display:flex;gap:6px}
+input:not([type=checkbox]),select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+form input{flex:1}
+button{background:var(--soft);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;margin-top:6px}
+.bar select{padding:4px 8px}
+a{color:var(--ac)}
+main{padding:12px;max-width:760px;margin:auto}
+.blk{border-bottom:1px solid var(--line);padding:10px 0}
+.blk.h .src{font-weight:700;font-size:1.15em}
+.src{overflow-wrap:anywhere}.w{cursor:pointer}.w:active{background:var(--soft)}
+.vi{color:var(--ac);margin-top:4px}
+.novi .vi{display:none}
+.mini{font-size:13px;padding:2px 10px;margin:4px 6px 0 0}
+.note,.intro,.mute{color:var(--mute);font-size:14px}
+#set input{display:block;width:100%;margin-bottom:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px;z-index:4}
+nav button{flex:1;font-size:14px}nav .on{background:var(--ac);color:var(--bg)}
+#sheet{position:fixed;left:0;right:0;bottom:62px;max-height:65vh;overflow:auto;background:var(--bg);border-top:3px solid var(--ac);box-shadow:0 -8px 24px #0004;padding:12px 16px;z-index:3}
+#close{float:right}
+#selBtn{position:fixed;right:12px;bottom:76px;background:var(--ac);color:var(--bg);z-index:5}
+h2,h3,h4{margin:10px 0 4px}
+.item{border-left:3px solid var(--ac);padding-left:10px;margin:8px 0}
+.ai{white-space:pre-wrap}

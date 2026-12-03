@@ -1,0 +1,28 @@
+# Đọc Song Ngữ
+
+Web app trên điện thoại: mở trang web tiếng Anh hoặc tiếng Trung, hiện song ngữ với tiếng Việt, tra nhanh từ, thành ngữ, cấu trúc ngữ pháp và ví dụ.
+
+## Đưa lên GitHub Pages (làm được trên điện thoại)
+1. Giải nén file zip.
+2. Vào github.com bằng trình duyệt, tạo repository **Public**, ví dụ `Web-song-ngu`.
+3. Chọn **Add file → Upload files**, chọn tất cả file đã giải nén, rồi **Commit changes**.
+4. Vào **Settings → Pages**, mục Source chọn **Deploy from a branch**, branch `main`, thư mục `/ (root)`, bấm **Save**.
+5. Đợi vài phút rồi mở `https://wavegiang-pj.github.io/Web-song-ngu/`.
+
+## Cài lên màn hình chính
+- Android (Chrome): menu ⋮ → **Thêm vào màn hình chính / Cài đặt ứng dụng**. Sau đó có thể bấm **Chia sẻ** một trang và chọn Song Ngữ.
+- iPhone (Safari): nút Chia sẻ → **Thêm vào MH chính**.
+
+## Cách dùng
+- Dán địa chỉ web (hoặc đoạn văn) → **Mở**.
+- Chạm một từ để tra; bôi đen cụm từ → **Tra cụm đã chọn**.
+- **Phân tích câu**: nhận diện thành ngữ và cấu trúc.
+- **Cài đặt**: nhập khóa Gemini API (tùy chọn) để AI giải thích mọi câu.
+
+## Giới hạn
+- Trang được hiện dạng chữ (đã bỏ bố cục, ảnh). Trang cần đăng nhập hoặc chặn bot có thể không mở được.
+- Nội dung trang lấy qua r.jina.ai (không khóa: khoảng 20 yêu cầu/phút).
+- Dịch dùng điểm cuối Google Translate không chính thức, có thể bị giới hạn hoặc ngừng bất cứ lúc nào.
+- Từ điển Anh–Anh: dictionaryapi.dev.
+- Bộ thành ngữ/ngữ pháp có sẵn còn nhỏ và nhận diện theo mẫu, có thể sai. Thêm mục mới trong `data.js`.
+- Không đưa khóa API vào mã nguồn trên GitHub.
