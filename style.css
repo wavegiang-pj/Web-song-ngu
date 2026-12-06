@@ -38,3 +38,4 @@ h2,h3,h4{margin:10px 0 4px}
 .podrow{display:flex;gap:10px;align-items:center;white-space:normal}.podrow img{border-radius:8px;flex:none}
 nav button{padding:8px 2px;font-size:13px}a.mini{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 #live{margin-bottom:10px}#live summary{cursor:pointer;font-weight:600}#liveOut{max-height:40vh;overflow:auto}
+.btnlike{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:6px 12px;font-size:14px;text-decoration:none;margin:2px 4px 2px 0}#fileTr{margin-bottom:10px}#fileTr summary{cursor:pointer;font-weight:600}

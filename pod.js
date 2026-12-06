@@ -84,6 +84,7 @@ function episodeRow(ep) {
     el('div', [ep.date ? new Date(ep.date).toLocaleDateString('vi-VN') : '', ep.mins ? ep.mins + ' phút' : ''].filter(Boolean).join(' · '), 'mute'));
   const add = (label, fn) => { const b = el('button', label, 'mini'); b.onclick = fn; d.append(b); };
   add('▶ Nghe', () => play(ep));
+  add('📝 Nhận dạng', () => recognizeEpisode(ep));
   if (ep.text) add('Mô tả song ngữ', () => {
     tab('read'); current = null; showFav(); $('#orig').hidden = true;
     render(split(ep.text), ep.title); $('#home').hidden = true;
@@ -165,3 +166,83 @@ $('#liveCopy').onclick = async () => {
 // tắt micro khi rời tab Podcast hoặc khi app bị ẩn
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab !== 'pod') stopLive(); }));
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopLive('Đã dừng vì app bị ẩn.'); });
+
+/* ---------- Nhận dạng file âm thanh bằng Gemini (cần khóa API trong Cài đặt) ---------- */
+const CHUNK = 10 * 1024 * 1024, MAX_AUDIO = 90 * 1024 * 1024;
+let pendingTitle = '';
+const trMsg = t => { $('#fileTr').open = true; $('#trMsg').textContent = t; };
+const readB64 = blob => new Promise((ok, fail) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1]);
+  r.onerror = () => fail(new Error('không đọc được file'));
+  r.readAsDataURL(blob);
+});
+function audioMime(blob, name) {
+  const n = (name || '').toLowerCase().split('?')[0], t = blob.type || '';
+  if (/\.mp3$/.test(n) || t === 'audio/mpeg' || t === 'audio/mp3') return 'audio/mp3';
+  if (/\.wav$/.test(n) || /wav/.test(t)) return 'audio/wav';
+  if (/\.(m4a|aac|mp4)$/.test(n) || /aac|mp4|m4a/.test(t)) return 'audio/aac';
+  if (/\.ogg$/.test(n) || /ogg/.test(t)) return 'audio/ogg';
+  if (/\.flac$/.test(n) || /flac/.test(t)) return 'audio/flac';
+  return 'audio/mp3';
+}
+async function geminiAudio(b64, mime, part, parts) {
+  const prompt = 'Transcribe this audio verbatim in its original language. Output only the transcript as plain text, one sentence or short paragraph per line. No timestamps, no commentary, no translation. Write nothing for silence or music.'
+    + (part > 0 ? ' This audio is a continuation of a longer recording and may begin in the middle of a word; skip the broken first word.' : '');
+  const model = store.get('model', '') || 'gemini-flash-latest';
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': store.get('key', '') },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }], generationConfig: { temperature: 0 } })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error?.message || 'mã ' + r.status);
+  return (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+}
+function showTranscript(title, text) {
+  tab('read'); current = null; showFav(); $('#orig').hidden = true;
+  render(split(text), title); $('#home').hidden = true;
+}
+async function transcribe(blob, name, title, cacheKey) {
+  const cache = store.get('trs', {});
+  if (cache[cacheKey]) { trMsg('Đã có bản chữ lưu từ lần trước.'); return showTranscript(title, cache[cacheKey]); }
+  if (!store.get('key', '')) return trMsg('Cần khóa Gemini API: vào Cài đặt để nhập khóa.');
+  if (blob.size > MAX_AUDIO) return trMsg('File quá lớn (hơn 90 MB).');
+  const mime = audioMime(blob, name), n = Math.ceil(blob.size / CHUNK);
+  if (n > 1 && mime !== 'audio/mp3') return trMsg('File lớn hơn 10 MB chỉ nhận dạng được khi là MP3. Hãy dùng file MP3.');
+  let text = '';
+  try {
+    for (let i = 0; i < n; i++) {
+      trMsg(n > 1 ? `Đang nhận dạng phần ${i + 1}/${n}… (có thể mất vài phút)` : 'Đang nhận dạng… (có thể mất vài phút)');
+      const b64 = await readB64(blob.slice(i * CHUNK, (i + 1) * CHUNK, blob.type));
+      text += (text ? '\n' : '') + await geminiAudio(b64, mime, i, n);
+    }
+  } catch (err) {
+    trMsg('Lỗi nhận dạng: ' + err.message + (text ? ' Đã hiện phần nhận dạng được.' : ''));
+    if (!text) return;
+  }
+  if (!text) return trMsg('Không nhận dạng được lời nói trong file.');
+  const keys = Object.keys(cache).slice(-7); const next = {}; keys.forEach(k => next[k] = cache[k]); next[cacheKey] = text; store.set('trs', next);
+  trMsg('Xong. Bản chữ đã hiện ở tab Đọc.');
+  showTranscript(title, text);
+}
+async function recognizeEpisode(ep) {
+  pendingTitle = ep.title;
+  if (!store.get('trs', {})[ep.url] && !store.get('key', '')) return trMsg('Cần khóa Gemini API: vào Cài đặt để nhập khóa.');
+  const open = $('#trOpen'); open.href = ep.url.replace(/^http:/, 'https:'); open.hidden = true;
+  if (store.get('trs', {})[ep.url]) return transcribe(null, '', ep.title, ep.url);
+  trMsg('Đang tải file âm thanh…');
+  try {
+    const r = await fetch(open.href);
+    if (!r.ok) throw new Error();
+    if (Number(r.headers.get('content-length') || 0) > MAX_AUDIO) return trMsg('File quá lớn (hơn 90 MB).');
+    await transcribe(await r.blob(), ep.url, ep.title, ep.url);
+  } catch {
+    open.hidden = false;
+    trMsg('Máy chủ podcast không cho app tải trực tiếp. Bấm “Mở file âm thanh”, lưu vào Tệp, rồi bấm “Chọn file âm thanh” để nhận dạng.');
+  }
+}
+$('#trFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (f) transcribe(f, f.name, pendingTitle || f.name.replace(/\.[^.]+$/, ''), f.name + ':' + f.size);
+  pendingTitle = '';
+};

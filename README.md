@@ -27,6 +27,9 @@ Chỉ khi bấm nút, chữ trên trang mới được gửi đi dịch. Đừng
 ## Podcast
 Tab **Podcast**: tìm podcast (dữ liệu từ Apple), chọn tập, bấm ▶ để nghe; trình phát nằm trên cùng và vẫn chạy khi bạn chuyển tab; app nhớ vị trí nghe. Bản chữ không có trong dữ liệu của Apple, nên: bấm **Chữ từ …** nếu phần mô tả tập có liên kết, hoặc **Tìm bản chữ**, rồi dán địa chỉ trang chữ vào tab Đọc để đọc song ngữ. Podcast không có bản chữ thì app không tự tạo được.
 
+### Nhận dạng từ file âm thanh
+Tab Podcast → **📝 Nhận dạng** ở một tập, hoặc **Chọn file âm thanh** để dùng file trên máy. Cần khóa Gemini API (Cài đặt). App gửi âm thanh cho Gemini, nhận bản chữ rồi dịch song ngữ như trang web. File lớn hơn 10 MB được chia phần và chỉ hỗ trợ MP3; tối đa 90 MB. Nhiều máy chủ podcast không cho tải trực tiếp, khi đó hãy lưu file về máy rồi chọn lại.
+
 ### Live transcript
 Trong tab Podcast, mở **Live transcript**, chọn Anh hoặc Trung rồi **Bắt đầu**. App nghe qua micro, hiện chữ và bản dịch từng câu. Cần cho phép micro và nhận dạng giọng nói cho Safari. Nên phát podcast trên thiết bị khác hoặc bằng loa ngoài; phát ngay trong app trên cùng điện thoại có thể bị ngắt tiếng hoặc nhận dạng kém.
 
