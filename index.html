@@ -30,6 +30,9 @@
     <div id="pTitle"></div>
     <audio id="audio" controls preload="none"></audio>
     <select id="rate" aria-label="Tốc độ"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+    <label class="auto"><input type="checkbox" id="autoTr"> Tự nhận dạng</label>
+    <button type="button" id="pBtn" class="mini" hidden>📄 Bản chữ</button>
+    <div id="pStatus" class="note"></div>
     <button type="button" id="pClose" aria-label="Đóng trình phát">✕</button>
   </div>
 </header>
@@ -76,7 +79,7 @@
     <h3>Dịch</h3>
     <button id="test">Kiểm tra dịch vụ dịch</button>
     <p id="testOut" class="ai"></p>
-    <p class="note">Tab Podcast gửi từ khóa tới Apple (iTunes Search). Nhận dạng file âm thanh gửi file cho Google Gemini bằng khóa của bạn. Live transcript dùng micro và có thể gửi âm thanh tới dịch vụ nhận dạng của trình duyệt (Apple trên Safari). Địa chỉ trang được gửi tới r.jina.ai để lấy nội dung; văn bản được gửi tới Google hoặc MyMemory để dịch. Đừng dùng cho trang riêng tư hoặc cần đăng nhập.</p>
+    <p class="note">Tab Podcast gửi từ khóa tới Apple (iTunes Search). Tự nhận dạng (nếu bật) và nhận dạng file âm thanh gửi file cho Google Gemini bằng khóa của bạn. Live transcript dùng micro và có thể gửi âm thanh tới dịch vụ nhận dạng của trình duyệt (Apple trên Safari). Địa chỉ trang được gửi tới r.jina.ai để lấy nội dung; văn bản được gửi tới Google hoặc MyMemory để dịch. Đừng dùng cho trang riêng tư hoặc cần đăng nhập.</p>
   </section>
 </main>
 <button id="selBtn" hidden>Tra cụm đã chọn</button>
