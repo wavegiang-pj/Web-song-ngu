@@ -37,3 +37,4 @@ h2,h3,h4{margin:10px 0 4px}
 #podForm{margin-bottom:8px}
 .podrow{display:flex;gap:10px;align-items:center;white-space:normal}.podrow img{border-radius:8px;flex:none}
 nav button{padding:8px 2px;font-size:13px}a.mini{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+#live{margin-bottom:10px}#live summary{cursor:pointer;font-weight:600}#liveOut{max-height:40vh;overflow:auto}

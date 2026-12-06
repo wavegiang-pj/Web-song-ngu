@@ -27,6 +27,9 @@ Chỉ khi bấm nút, chữ trên trang mới được gửi đi dịch. Đừng
 ## Podcast
 Tab **Podcast**: tìm podcast (dữ liệu từ Apple), chọn tập, bấm ▶ để nghe; trình phát nằm trên cùng và vẫn chạy khi bạn chuyển tab; app nhớ vị trí nghe. Bản chữ không có trong dữ liệu của Apple, nên: bấm **Chữ từ …** nếu phần mô tả tập có liên kết, hoặc **Tìm bản chữ**, rồi dán địa chỉ trang chữ vào tab Đọc để đọc song ngữ. Podcast không có bản chữ thì app không tự tạo được.
 
+### Live transcript
+Trong tab Podcast, mở **Live transcript**, chọn Anh hoặc Trung rồi **Bắt đầu**. App nghe qua micro, hiện chữ và bản dịch từng câu. Cần cho phép micro và nhận dạng giọng nói cho Safari. Nên phát podcast trên thiết bị khác hoặc bằng loa ngoài; phát ngay trong app trên cùng điện thoại có thể bị ngắt tiếng hoặc nhận dạng kém.
+
 ## Cách dùng
 - Dán địa chỉ web (hoặc đoạn văn) → **Mở**.
 - Khi gõ, app gợi ý trang yêu thích, trang vừa xem, trang phổ biến (`sites.js`) và bài Wikipedia; có nút tìm trên Google, Bing.

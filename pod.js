@@ -109,3 +109,59 @@ async function openPod(p) {
     box.append(...eps.map(episodeRow));
   } catch (err) { if (mine === podToken) status.textContent = 'Không tải được: ' + err.message; }
 }
+
+/* ---------- Live transcript: nhận dạng giọng nói qua micro, dịch từng câu ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, liveOn = false;
+const liveMsg = t => $('#liveMsg').textContent = t;
+function liveLang() { return $('#liveLang').value === 'zh-CN' ? 'zh-CN' : 'en'; }
+function addLive(text) {
+  const lang = liveLang(), out = $('#liveOut');
+  const b = el('div', '', 'blk'), src = el('div', '', 'src'), vi = el('div', '…', 'vi'); src.lang = lang;
+  for (const [w, isWord] of words(text, lang)) {
+    if (!isWord) { src.append(w); continue; }
+    const s = el('span', w, 'w'); s.onclick = () => lookup(w, lang, text); src.append(s);
+  }
+  b.dataset.text = text; b.append(src, vi); out.append(b);
+  while (out.children.length > 200) out.firstChild.remove();
+  gt(text, lang).then(r => { vi.textContent = r.vi; b.dataset.vi = r.vi; }).catch(() => vi.textContent = '⚠ Chưa dịch được');
+  b.scrollIntoView({ block: 'end' });
+}
+function stopLive(msg) {
+  liveOn = false; try { rec && rec.stop(); } catch {}
+  $('#liveBtn').textContent = 'Bắt đầu'; $('#liveInterim').textContent = '';
+  if (msg) liveMsg(msg);
+}
+function startLive() {
+  if (!SR) return liveMsg('Trình duyệt này không hỗ trợ nhận dạng giọng nói.');
+  rec = new SR(); rec.lang = $('#liveLang').value; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i], t = r[0].transcript.trim();
+      if (r.isFinal) { if (t) addLive(t); } else interim += t + ' ';
+    }
+    $('#liveInterim').textContent = interim;
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stopLive('Chưa được cấp quyền micro hoặc nhận dạng giọng nói. Vào Cài đặt của Safari để cho phép.');
+    else if (e.error !== 'no-speech' && e.error !== 'aborted') liveMsg('Lỗi nhận dạng: ' + e.error);
+  };
+  rec.onend = () => {
+    if (!liveOn) return;
+    // dịch vụ tự ngắt sau một lúc, nên tự bật lại
+    setTimeout(() => { try { rec.start(); } catch { stopLive('Đã dừng. Bấm Bắt đầu để nghe tiếp.'); } }, 300);
+  };
+  try { rec.start(); liveOn = true; $('#liveBtn').textContent = '⏹ Dừng'; liveMsg('Đang nghe… nói hoặc phát âm thanh gần micro.'); }
+  catch (err) { liveMsg('Không bắt đầu được: ' + err.message); }
+}
+$('#liveBtn').onclick = () => liveOn ? stopLive('Đã dừng.') : startLive();
+$('#liveLang').onchange = () => { if (liveOn) { stopLive(); startLive(); } };
+$('#liveClr').onclick = () => { $('#liveOut').replaceChildren(); };
+$('#liveCopy').onclick = async () => {
+  const text = [...$('#liveOut').children].map(b => b.dataset.text + '\n' + (b.dataset.vi || '')).join('\n\n');
+  try { await navigator.clipboard.writeText(text); liveMsg('Đã sao chép.'); } catch { liveMsg('Không sao chép được.'); }
+};
+// tắt micro khi rời tab Podcast hoặc khi app bị ẩn
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab !== 'pod') stopLive(); }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopLive('Đã dừng vì app bị ẩn.'); });
