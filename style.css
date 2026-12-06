@@ -31,3 +31,9 @@ h2,h3,h4{margin:10px 0 4px}
 .row{display:block;width:100%;text-align:left;background:var(--bg);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px;text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .row span{margin-right:6px}.row small{display:block;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .line{display:flex;align-items:center;gap:6px}.line .row{flex:1;min-width:0}
+#player{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+#pTitle{width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#audio{flex:1;min-width:170px;height:36px}#pClose{padding:4px 10px}
+#podForm{margin-bottom:8px}
+.podrow{display:flex;gap:10px;align-items:center;white-space:normal}.podrow img{border-radius:8px;flex:none}
+nav button{padding:8px 2px;font-size:13px}a.mini{display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:10px;background:var(--soft)}

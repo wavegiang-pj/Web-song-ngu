@@ -26,6 +26,12 @@
     <button type="button" id="fav" class="mini" hidden>☆ Yêu thích</button>
     <a id="orig" target="_blank" rel="noopener" hidden>Trang gốc ↗</a>
   </div>
+  <div id="player" hidden>
+    <div id="pTitle"></div>
+    <audio id="audio" controls preload="none"></audio>
+    <select id="rate" aria-label="Tốc độ"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+    <button type="button" id="pClose" aria-label="Đóng trình phát">✕</button>
+  </div>
 </header>
 <main>
   <div id="home"></div>
@@ -40,6 +46,10 @@
     <form id="lookForm"><input id="q" placeholder="Từ, thành ngữ, cấu trúc (give up, 画蛇添足, 越…越)"><button>Tra</button></form>
     <div id="lib"></div>
   </section>
+  <section id="pod" hidden>
+    <form id="podForm"><input id="podQ" placeholder="Tên podcast (BBC Learning English…)"><button>Tìm</button></form>
+    <div id="podOut"></div>
+  </section>
   <section id="saved" hidden></section>
   <section id="set" hidden>
     <h3>AI phân tích (tùy chọn)</h3>
@@ -50,7 +60,7 @@
     <h3>Dịch</h3>
     <button id="test">Kiểm tra dịch vụ dịch</button>
     <p id="testOut" class="ai"></p>
-    <p class="note">Địa chỉ trang được gửi tới r.jina.ai để lấy nội dung; văn bản được gửi tới Google hoặc MyMemory để dịch. Đừng dùng cho trang riêng tư hoặc cần đăng nhập.</p>
+    <p class="note">Tab Podcast gửi từ khóa tới Apple (iTunes Search). Địa chỉ trang được gửi tới r.jina.ai để lấy nội dung; văn bản được gửi tới Google hoặc MyMemory để dịch. Đừng dùng cho trang riêng tư hoặc cần đăng nhập.</p>
   </section>
 </main>
 <button id="selBtn" hidden>Tra cụm đã chọn</button>
@@ -58,11 +68,13 @@
 <nav>
   <button data-tab="read" class="on">Đọc</button>
   <button data-tab="dict">Tra cứu</button>
+  <button data-tab="pod">Podcast</button>
   <button data-tab="saved">Đã lưu</button>
   <button data-tab="set">Cài đặt</button>
 </nav>
 <script src="sites.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="pod.js"></script>
 </body>
 </html>

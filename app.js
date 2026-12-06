@@ -444,6 +444,7 @@ function tab(name) {
   hideSuggest();
   $('#home').hidden = name !== 'read' || !!$('#read .blk, #read h3');
   if (name === 'saved') showSaved();
+  if (name === 'pod') window.showPod && window.showPod();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
 $('#close').onclick = () => $('#sheet').hidden = true;
